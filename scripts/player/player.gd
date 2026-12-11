@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 # Movement speed adjustable in the Inspector
+<<<<<<< HEAD
 @export var speed: float = 220.0
 ## How fast the player shoves pushable objects (e.g. the yard bucket)
 @export var push_speed: float = 170.0
@@ -36,10 +37,20 @@ func _ready() -> void:
 	_sprite_rest_position = sprite.position
 	_sprite_rest_scale = sprite.scale
 	_setup_mood()
+=======
+@export var speed: float = 150.0 
+
+# Refers to child at scene load
+@onready var sprite: AnimatedSprite2D = $Sackboy
+@onready var interaction_area: Area2D = $InteractionArea
+
+func _ready() -> void:
+>>>>>>> 7a385f939ff239ec66004f61dd22902b8bd60d32
 	# Start idle
 	if sprite.sprite_frames and sprite.sprite_frames.has_animation("idle"):
 		sprite.play("idle")
 
+<<<<<<< HEAD
 func _physics_process(delta: float) -> void:
 	# Freeze the player while a dialogue box or note is open, mid-hop, or in a cutscene
 	if cutscene_locked or UiKit.reading() or _hopping:
@@ -60,12 +71,21 @@ func _physics_process(delta: float) -> void:
 	velocity = input_dir * speed
 
 	# Walk animation: diagonals reuse the side-on walk so the cycle never restarts mid-step
+=======
+func _physics_process(_delta: float) -> void:
+	# Arrow Keys and calculates movement velocity
+	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	velocity = input_dir * speed
+
+	# Switch animations across all 8 directions
+>>>>>>> 7a385f939ff239ec66004f61dd22902b8bd60d32
 	if input_dir != Vector2.ZERO:
 		var angle := rad_to_deg(input_dir.angle()) # -180 to 180 degrees
 
 		if angle >= -22.5 and angle < 22.5:
 			sprite.play("run_right")
 		elif angle >= 22.5 and angle < 67.5:
+<<<<<<< HEAD
 			sprite.play("run_right")
 		elif angle >= 67.5 and angle < 112.5:
 			sprite.play("run_down")
@@ -86,10 +106,28 @@ func _physics_process(delta: float) -> void:
 	else:
 		sprite.play("idle")
 		_footstep_timer = 0.0
+=======
+			sprite.play("down_right")
+		elif angle >= 67.5 and angle < 112.5:
+			sprite.play("run_down")
+		elif angle >= 112.5 and angle < 157.5:
+			sprite.play("down_left")
+		elif angle >= 157.5 or angle < -157.5:
+			sprite.play("run_left")
+		elif angle >= -157.5 and angle < -112.5:
+			sprite.play("up_left")
+		elif angle >= -112.5 and angle < -67.5:
+			sprite.play("run_up")
+		elif angle >= -67.5 and angle < -22.5:
+			sprite.play("up_right")
+	else:
+		sprite.play("idle")
+>>>>>>> 7a385f939ff239ec66004f61dd22902b8bd60d32
 
 	# Move character and slide smoothly along walls
 	move_and_slide()
 
+<<<<<<< HEAD
 	# Shove anything pushable we walked into, along the main axis of contact
 	for i in get_slide_collision_count():
 		var hit := get_slide_collision(i)
@@ -271,3 +309,12 @@ func _apply_mood(animate: bool) -> void:
 	else:
 		_mood_material.set_shader_parameter("sadness", sadness)
 		_mood_material.set_shader_parameter("burn", burn)
+=======
+func _unhandled_input(event: InputEvent) -> void:
+	# Trigger interactions with Space
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		for area in interaction_area.get_overlapping_areas():
+			if area.has_method("interact"):
+				area.interact()
+				break
+>>>>>>> 7a385f939ff239ec66004f61dd22902b8bd60d32
